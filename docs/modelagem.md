@@ -10,7 +10,7 @@ Este documento consolida as decisões de escopo, as regras de negócio, os model
 * **Questão levantada:** Assumindo que a instituição modelada é uma faculdade, o banco de dados deveria armazenar também as reservas fixas usadas para aulas das disciplinas regulares (cada aula sendo uma linha), ou apenas reservas extras/avulsas?
 * **Alternativa considerada (Expansão Futura):** Criar uma tabela fixa de grade curricular (já que as disciplinas não se alteram ao longo do período letivo), contendo os horários fixos bloqueados:
   * `disciplinas` (**<u>id_disciplina</u>**, `dia_semana` inteiro de 2 a 6 ou nome do dia, `horario`, `id_sala`*).
-* **Decisão consolidada (MVP / Versão Atual):** Implementar o núcleo transacional de reservas avulsas/extras, garantindo robustez total nas regras de negócio, integridade temporal, concorrência e auditoria no PostgreSQL. A tabela fixa de `disciplinas` fica documentada como evolução futura caso haja tempo hábil após a entrega dos requisitos obrigatórios.
+* **Decisão consolidada (MVP / Versão Atual):** Implementar o núcleo transacional de reservas avulsas/extras, garantindo robustez total nas regras de negócio, integridade temporal, concorrência e auditoria no PostgreSQL. A tabela fixa de `disciplinas` fica documentada como evolução futura caso haja tempo após a entrega dos requisitos obrigatórios.
 
 ---
 
@@ -56,10 +56,10 @@ erDiagram
         int id_usuario PK
         varchar nome
         varchar matricula
-        email_institucional email
-        tipo_ocupacao ocupacao
+        varchar email
+        varchar ocupacao
         boolean ativo
-        timestamptz criado_em
+        timestamp criado_em
     }
 
     SALA {
@@ -68,7 +68,7 @@ erDiagram
         varchar nome
         varchar bloco
         int capacidade
-        tipo_sala tipo
+        varchar tipo
         boolean ativa
     }
 
@@ -88,20 +88,21 @@ erDiagram
         int id_reserva PK
         int id_sala FK
         int id_usuario FK
-        tstzrange periodo
+        timestamp data_hora_inicio
+        timestamp data_hora_fim
         varchar finalidade
         int qtd_participantes
-        status_reserva status
-        timestamptz criado_em
+        varchar status
+        timestamp criado_em
     }
 
     LOG_RESERVA {
         int id_log PK
         int id_reserva
         varchar operacao
-        status_reserva status_anterior
-        status_reserva status_novo
-        name usuario_banco
-        timestamptz registrado_em
+        varchar status_anterior
+        varchar status_novo
+        varchar usuario_banco
+        timestamp registrado_em
         text observacao
     }
