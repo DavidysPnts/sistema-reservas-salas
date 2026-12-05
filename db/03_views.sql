@@ -14,7 +14,7 @@ FROM reserva r
 JOIN sala s    ON s.id_sala    = r.id_sala
 JOIN usuario u ON u.id_usuario = r.id_usuario; 
 
-
+CREATE VIEW v_reservas_usuario AS
 SELECT
 r.id_usuario,
 u.nome AS nome_usuario,
