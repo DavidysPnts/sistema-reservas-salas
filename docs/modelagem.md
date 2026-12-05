@@ -9,8 +9,8 @@ Este documento consolida as decisões de escopo, as regras de negócio, os model
 ### 1.1 Problema Avaliado: Aulas Regulares vs. Reservas Extras
 * **Questão levantada:** Assumindo que a instituição modelada é uma faculdade, o banco de dados deveria armazenar também as reservas fixas usadas para aulas das disciplinas regulares (cada aula sendo uma linha), ou apenas reservas extras/avulsas?
 * **Alternativa considerada (Expansão Futura):** Criar uma tabela fixa de grade curricular (já que as disciplinas não se alteram ao longo do período letivo), contendo os horários fixos bloqueados:
-  * `disciplinas` (`id_disciplina` PK, `dia_semana` inteiro de 2 a 6 ou nome do dia, `horario`, `id_sala` FK).
-* **Decisão consolidada (MVP / Versão Atual):** Implementar o núcleo transacional de reservas avulsas/extras, garantindo robustez total nas regras de negócio, integridade temporal, concorrência e auditoria no PostgreSQL. A tabela fixa de `disciplinas` fica documentada como evolução futura caso haja tempo após a entrega dos requisitos obrigatórios.
+  * `disciplinas` (**<u>id_disciplina</u>**, `dia_semana` inteiro de 2 a 6 ou nome do dia, `horario`, `id_sala`*).
+* **Decisão consolidada (MVP / Versão Atual):** Implementar o núcleo transacional de reservas avulsas/extras, garantindo robustez total nas regras de negócio, integridade temporal, concorrência e auditoria no PostgreSQL. A tabela fixa de `disciplinas` fica documentada como evolução futura caso haja tempo hábil após a entrega dos requisitos obrigatórios.
 
 ---
 
@@ -20,12 +20,12 @@ Este documento consolida as decisões de escopo, as regras de negócio, os model
 2. **Limitação de quantidade de reservas ativas e duração por ocupação:**
    * **Aluno:** limite máximo de **2 reservas ativas** simultâneas e duração máxima de **2 horas** por reserva.
    * **Professor:** limite máximo de **5 reservas ativas** simultâneas e duração máxima de **4 horas** por reserva.
-3. **Janela temporal e antecedência mínima:** Uma reserva só pode ser feita para uma data/horário futuro (nunca para o passado) e exige **antecedência mínima de 1 hora** em relação ao momento da solicitação.
+3. **Janela temporal e antecedência mínima:** Uma reserva `ATIVA` só pode ser feita para uma data/horário futuro (nunca para o passado) e exige **antecedência mínima de 1 hora** em relação ao momento da solicitação.
 4. **Horário de funcionamento da instituição:** Todas as reservas devem iniciar e terminar dentro do expediente institucional (**06:00 às 20:00**), no mesmo dia.
 5. **Duração máxima global:** Nenhuma reserva pode ultrapassar **4 horas** de duração.
 6. **Capacidade física e disponibilidade:** A quantidade de participantes não pode exceder a capacidade da sala, e tanto o usuário quanto a sala devem estar ativos (`ativo = TRUE` / `ativa = TRUE`).
 7. **Permissão de cancelamento:** Apenas o próprio usuário que realizou a reserva pode cancelá-la.
-8. **Auditoria obrigatória:** Toda inserção, alteração ou cancelamento na tabela `reserva` deve ser registrado automaticamente na tabela `log_reserva`.
+8. **Auditoria obrigatória:** Toda inserção, alteração ou remoção na tabela `reserva` deve ser registrada automaticamente na tabela `log_reserva`.
 
 ---
 
@@ -39,7 +39,10 @@ A aplicação externa atua apenas como interface de chamada e exibição, delega
 
 ---
 
-## 4. Modelo Conceitual (DER)
+## 4. Modelo Conceitual (DER — Notação de Peter Chen)
+
+* **Entidades Fortes:** `USUARIO`, `SALA`, `RECURSO`, `RESERVA` e `LOG_RESERVA` (possuem identificador próprio).
+* **Atributos Identificadores:** Representados por `PK` no diagrama abaixo (atributos simples e monovalorados).
 
 ```mermaid
 erDiagram
@@ -52,8 +55,8 @@ erDiagram
     USUARIO {
         int id_usuario PK
         varchar nome
-        varchar matricula UK
-        email_institucional email UK
+        varchar matricula
+        email_institucional email
         tipo_ocupacao ocupacao
         boolean ativo
         timestamptz criado_em
@@ -61,7 +64,7 @@ erDiagram
 
     SALA {
         int id_sala PK
-        varchar codigo UK
+        varchar codigo
         varchar nome
         varchar bloco
         int capacidade
@@ -71,7 +74,7 @@ erDiagram
 
     RECURSO {
         int id_recurso PK
-        varchar nome UK
+        varchar nome
         text descricao
     }
 
@@ -89,7 +92,7 @@ erDiagram
         varchar finalidade
         int qtd_participantes
         status_reserva status
-        timestz criado_em
+        timestamptz criado_em
     }
 
     LOG_RESERVA {
