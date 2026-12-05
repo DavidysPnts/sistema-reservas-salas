@@ -5,7 +5,7 @@ CREATE TABLE usuario (
     email      VARCHAR(120) NOT NULL,
     ocupacao   VARCHAR(20)  NOT NULL,
     ativo      BOOLEAN      NOT NULL DEFAULT TRUE,
-    criado_em  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    criado_em  TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT pk_usuario           PRIMARY KEY (id_usuario),
     CONSTRAINT uk_usuario_matricula UNIQUE (matricula),
@@ -47,10 +47,31 @@ CREATE TABLE reserva (
     finalidade  VARCHAR(150)   NOT NULL,
     criado_em   TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT pk_reserva             PRIMARY KEY (id_reserva),
-    CONSTRAINT fk_reserva_usuario     FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario) ON DELETE RESTRICT, -- impede exclusão de usuario ligado a uma reserva
-    CONSTRAINT fk_reserva_sala        FOREIGN KEY (id_sala) REFERENCES sala (id_sala) ON DELETE RESTRICT, -- impede exclusão de sala ligada a reserva
-    CONSTRAINT ck_reserva_qtd_pessoas CHECK (qtd_pessoas > 0)
+    CONSTRAINT pk_reserva                 PRIMARY KEY (id_reserva),
+    CONSTRAINT fk_reserva_usuario         FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario) ON DELETE RESTRICT, -- impede exclusão de usuario ligado a uma reserva
+    CONSTRAINT fk_reserva_sala            FOREIGN KEY (id_sala) REFERENCES sala (id_sala) ON DELETE RESTRICT, -- impede exclusão de sala ligada a reserva
+    CONSTRAINT ck_reserva_qtd_pessoas     CHECK (qtd_pessoas > 0),
+    CONSTRAINT ck_reserva_finalidade      CHECK (LENGTH(TRIM(finalidade)) >= 3),
+    CONSTRAINT ck_reserva_horario_valido  CHECK (NOT ISEMPTY(horario) AND NOT LOWER_INF(horario) AND NOT UPPER_INF(horario)),-- o horário pode vir com um valor vazio, e sem começo ou fim
+    CONSTRAINT ck_reserva_horario_formato CHECK (LOWER_INC(horario) AND NOT UPPER_INC(horario)), -- o horario deve ser incluido no começo e não incluido no final
+    CONSTRAINT ck_reserva_horario_duracao CHECK (UPPER(horario) - LOWER(horario) <= INTERVAL '4 hours'), -- duraçao deve ser menor ou igual a 4 horas
+    CONSTRAINT ck_reserva_horario_funcion CHECK ((LOWER(horario) AT TIME ZONE 'America/Recife')::date = (UPPER(horario) AT TIME ZONE 'America/Recife')::date  
+                                                 AND (LOWER(horario) AT TIME ZONE 'America/Recife')::time >= TIME '06:00'
+                                                 AND (UPPER(horario) AT TIME ZONE 'America/Recife')::time   <= TIME '20:00') -- ::date pega a data e ::time pega o horário
+);
+
+CREATE TABLE log_reserva (
+    id_log          INT GENERATED ALWAYS AS IDENTITY,
+    id_reserva      INT            NOT NULL, -- Não é chave estrangeira, pois o log precisa existir mesmo com a reserva apagada
+    operacao        VARCHAR(6)     NOT NULL,
+    status_anterior STATUS_RESERVA, -- INSERT não tem status anterior por isso pode ser NULL
+    status_novo     STATUS_RESERVA, -- DELETE não tem status novo por isso pode ser NULL
+    usuario_banco   VARCHAR(50)    NOT NULL,
+    registrado_em   TIMESTAMPTZ    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    observacao      VARCHAR(50),
+
+    CONSTRAINT pk_log          PRIMARY KEY (id_log),
+    CONSTRAINT ck_log_operacao CHECK (operacao IN ('INSERT', 'UPDATE', 'DELETE'))
 );
 
 CREATE TABLE recurso (
