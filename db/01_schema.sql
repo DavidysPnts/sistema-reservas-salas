@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-CREATE TYPE status_reserva AS ENUM ('ATIVA', 'CANCELADA');
+CREATE TYPE status_reserva AS ENUM ('ATIVA', 'CANCELADA', 'CONCLUIDA');
 
 CREATE TABLE usuario (
     id_usuario INT GENERATED ALWAYS AS IDENTITY, -- troquei serial por identity, pois não permite inserção manual de id
