@@ -51,6 +51,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_auditar_reserva ON reserva;
 CREATE TRIGGER trg_auditar_reserva
 AFTER INSERT OR UPDATE OR DELETE ON reserva
 FOR EACH ROW
@@ -152,6 +153,7 @@ BEGIN
 END;
 $$;
 
+DROP TRIGGER IF EXISTS trg_validar_reserva ON reserva;
 CREATE TRIGGER trg_validar_reserva
 BEFORE INSERT OR UPDATE ON reserva
 FOR EACH ROW
