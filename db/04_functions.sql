@@ -83,7 +83,7 @@ BEGIN
 	v_inicio := DATE_TRUNC('month', p_mes::timestamp);
 	v_fim    := v_inicio + INTERVAL '1 month';
 	
-	SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (UPPER(horario) - LOWER(horaio)))), 0) / 3600  
+	SELECT COALESCE(SUM(EXTRACT(EPOCH FROM (UPPER(horario) - LOWER(horario)))), 0) / 3600  
 	INTO v_horas_reservadas
 	FROM reserva
 	WHERE id_sala = p_sala
