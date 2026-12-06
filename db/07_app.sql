@@ -3,7 +3,7 @@ BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_reservas') THEN
     CREATE ROLE app_reservas LOGIN PASSWORD 'supersenha';
     END IF;
-END $$
+END $$;
 
 REVOKE ALL ON TABLES    IN SCHEMA public FROM PUBLIC;
 REVOKE ALL ON FUNCTIONS IN SCHEMA public FROM PUBLIC;
