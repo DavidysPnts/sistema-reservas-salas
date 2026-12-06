@@ -36,3 +36,28 @@ GROUP BY s.id_sala, s.codigo, s.nome, s.capacidade
 HAVING COUNT(r.id_reserva) >= 500
    AND (AVG(r.qtd_pessoas) / s.capacidade) >= 0.50
 ORDER BY percentual_lotacao_media DESC;
+
+-- CONSULTA 3: Usuários com consumo de horas acima da média institucional
+SELECT
+    u.matricula,
+    u.nome,
+    u.ocupacao,
+    COUNT(r.id_reserva) AS total_reservas,
+    ROUND(
+        SUM(EXTRACT(EPOCH FROM (UPPER(r.horario) - LOWER(r.horario))) / 3600)::NUMERIC,
+        2
+    ) AS horas_totais
+FROM usuario u
+JOIN reserva r ON r.id_usuario = u.id_usuario
+WHERE r.status IN ('ATIVA', 'CONCLUIDA')
+GROUP BY u.id_usuario, u.matricula, u.nome, u.ocupacao
+HAVING SUM(EXTRACT(EPOCH FROM (UPPER(r.horario) - LOWER(r.horario))) / 3600) > (
+    SELECT AVG(horas_usuario)
+    FROM (
+        SELECT SUM(EXTRACT(EPOCH FROM (UPPER(horario) - LOWER(horario))) / 3600) AS horas_usuario
+        FROM reserva
+        WHERE status IN ('ATIVA', 'CONCLUIDA')
+        GROUP BY id_usuario
+    ) sub_medias
+)
+ORDER BY horas_totais DESC;
