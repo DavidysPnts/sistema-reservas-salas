@@ -47,15 +47,15 @@ def pedir_data(texto):
 
 
 def pedir_hora(texto):
-    """Aceita: '14', '14:30' ou '1430'. Devolve um objeto time."""
+    """Aceita: '14' e '14:30'. Devolve um objeto time."""
     while True:
         resposta = input(texto).strip()
-        for formato in ("%H:%M", "%H%M", "%H"):
+        for formato in ("%H:%M", "%H", "%H%M"):
             try:
                 return datetime.strptime(resposta, formato).time()
             except ValueError:
                 pass
-        print("Hora inválida. Exemplos: 14, 14:30, 1430")
+        print("Hora inválida. Exemplos: 14, 14:30")
 
 def ver_agenda():
     sala = input("Código da sala (ex.: A101): ")
@@ -70,8 +70,11 @@ def ver_agenda():
     if linhas is not None:
         if not linhas:
             print("Nenhuma reserva nesse dia.")
+
+        print(f"{'Horário':<13} | {'Responsável':<22} | {'Finalidade':<12} | Status")
+        print("-" * 65)            
         for inicio, fim, responsavel, finalidade, status in linhas:
-            print(f"{inicio:%H:%M} - {fim:%H:%M} | {responsavel} | {finalidade} | {status}")
+            print(f"{inicio:%H:%M} - {fim:%H:%M} | {responsavel:<22} | {finalidade:<12} | {status}")
 
 
 def criar_reserva():
@@ -124,7 +127,7 @@ def relatorio():
     )
     if linhas is not None:
         for codigo, nome, dias in linhas:
-            print(f"{codigo} - {nome}: {dias} dias usados")
+            print(f"{codigo:<8} | {nome:<25} | {dias:>3} dias usados")
 
 
 OPCOES = {"1": ver_agenda, "2": criar_reserva, "3": cancelar_reserva, "4": relatorio}

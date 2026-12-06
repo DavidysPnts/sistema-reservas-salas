@@ -1,20 +1,21 @@
 INSERT INTO reserva (id_usuario, id_sala, horario, status, qtd_pessoas, finalidade)
 SELECT 
-	1 + floor(random() * 21)::int AS id_usuario,
-	s.id_sala,
-	tstzrange(
-		(DATE '2026-01-05' + d.n + h.hora * INTERVAL '1 hour')       AT TIME ZONE 'America/Recife',
-		(DATE '2026-01-05' + d.n + (h.hora + 2) * INTERVAL '1 hour') AT TIME ZONE 'America/Recife',
-		'[)'
-	),
-	'CONCLUIDA',
-	1 + floor(random() * s.capacidade)::int,
-	'Aulas'
+    1 + floor(random() * 21)::int AS id_usuario,
+    s.id_sala,
+    tstzrange(
+        (DATE '2024-01-01' + d.n + h.hora * INTERVAL '1 hour')       AT TIME ZONE 'America/Recife',
+        (DATE '2024-01-01' + d.n + (h.hora + 2) * INTERVAL '1 hour') AT TIME ZONE 'America/Recife',
+        '[)'
+    ),
+    'CONCLUIDA',
+    1 + floor(random() * s.capacidade)::int,
+    'Aulas'
 FROM sala s 
-CROSS JOIN GENERATE_SERIES(40, 340) AS d(n) 
+CROSS JOIN GENERATE_SERIES(0, 1050) AS d(n) 
 CROSS JOIN generate_series(6, 18, 2) AS h(hora) 
 WHERE s.ativa
-AND random() < 0.5;
+AND EXTRACT(DOW FROM DATE '2024-01-01' + d.n) NOT IN (0, 6)
+AND random() < 0.10 + 0.04 * (s.id_sala % 6);
 
 INSERT INTO reserva (id_usuario, id_sala, horario, qtd_pessoas, finalidade)
 SELECT
