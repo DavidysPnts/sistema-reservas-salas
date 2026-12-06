@@ -61,3 +61,29 @@ HAVING SUM(EXTRACT(EPOCH FROM (UPPER(r.horario) - LOWER(r.horario))) / 3600) > (
     ) sub_medias
 )
 ORDER BY horas_totais DESC;
+
+-- CONSULTA 4: Evolução mensal e variação percentual por tipo de sala
+WITH resumo_mensal AS (
+    SELECT
+        s.tipo AS tipo_sala,
+        DATE_TRUNC('month', LOWER(r.horario) AT TIME ZONE 'America/Recife')::DATE AS mes,
+        COUNT(r.id_reserva) AS total_reservas,
+        SUM(r.qtd_pessoas) AS total_participantes
+    FROM reserva r
+    JOIN sala s ON s.id_sala = r.id_sala
+    WHERE r.status IN ('ATIVA', 'CONCLUIDA')
+    GROUP BY s.tipo, DATE_TRUNC('month', LOWER(r.horario) AT TIME ZONE 'America/Recife')::DATE
+)
+SELECT
+    tipo_sala,
+    TO_CHAR(mes, 'YYYY-MM') AS mes_referencia,
+    total_reservas,
+    total_participantes,
+    LAG(total_reservas) OVER (PARTITION BY tipo_sala ORDER BY mes) AS reservas_mes_anterior,
+    ROUND(
+        ((total_reservas - LAG(total_reservas) OVER (PARTITION BY tipo_sala ORDER BY mes))::NUMERIC
+        / NULLIF(LAG(total_reservas) OVER (PARTITION BY tipo_sala ORDER BY mes), 0)) * 100,
+        2
+    ) AS variacao_percentual
+FROM resumo_mensal
+ORDER BY tipo_sala, mes;
