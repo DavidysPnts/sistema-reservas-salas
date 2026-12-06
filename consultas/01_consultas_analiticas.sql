@@ -87,3 +87,25 @@ SELECT
     ) AS variacao_percentual
 FROM resumo_mensal
 ORDER BY tipo_sala, mes;
+
+-- CONSULTA 5: Inventário de recursos em salas sem nenhuma reserva cancelada
+SELECT
+    s.codigo AS codigo_sala,
+    s.nome AS nome_sala,
+    s.bloco,
+    COALESCE(
+        STRING_AGG(rec.nome || ' (' || sr.quantidade || 'x)', ', ' ORDER BY rec.nome),
+        'Sem recursos cadastrados'
+    ) AS inventario_recursos
+FROM sala s
+LEFT JOIN sala_recurso sr ON sr.id_sala = s.id_sala
+LEFT JOIN recurso rec ON rec.id_recurso = sr.id_recurso
+WHERE s.ativa = TRUE
+  AND NOT EXISTS (
+      SELECT 1
+      FROM reserva r
+      WHERE r.id_sala = s.id_sala
+        AND r.status = 'CANCELADA'
+  )
+GROUP BY s.id_sala, s.codigo, s.nome, s.bloco
+ORDER BY s.bloco, s.codigo;
