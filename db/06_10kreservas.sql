@@ -7,7 +7,10 @@ SELECT
 		(DATE '2026-01-05' + d.n + (h.hora + 2) * INTERVAL '1 hour') AT TIME ZONE 'America/Recife',
 		'[)'
 	),
-	'CONCLUIDA',
+	CASE 
+		WHEN s.bloco = 'A' AND random() < 0.05 THEN 'CANCELADA'::status_reserva
+		ELSE 'CONCLUIDA'::status_reserva
+	END,
 	1 + floor(random() * s.capacidade)::int,
 	'Aulas'
 FROM sala s 
