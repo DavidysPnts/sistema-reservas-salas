@@ -20,3 +20,19 @@ LEFT JOIN reserva r
       AND r.status IN ('ATIVA', 'CONCLUIDA')
 GROUP BY s.id_sala, s.bloco, s.codigo, s.nome, s.tipo
 ORDER BY s.bloco, ranking_no_bloco;
+
+-- CONSULTA 2: Salas com alta demanda e taxa média de lotação >= 50%
+SELECT
+    s.codigo AS codigo_sala,
+    s.nome AS nome_sala,
+    s.capacidade,
+    COUNT(r.id_reserva) AS qtd_reservas,
+    ROUND(AVG(r.qtd_pessoas), 1) AS media_pessoas,
+    ROUND((AVG(r.qtd_pessoas) / s.capacidade) * 100, 2) AS percentual_lotacao_media
+FROM sala s
+JOIN reserva r ON r.id_sala = s.id_sala
+WHERE r.status IN ('ATIVA', 'CONCLUIDA')
+GROUP BY s.id_sala, s.codigo, s.nome, s.capacidade
+HAVING COUNT(r.id_reserva) >= 500
+   AND (AVG(r.qtd_pessoas) / s.capacidade) >= 0.50
+ORDER BY percentual_lotacao_media DESC;
