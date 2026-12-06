@@ -70,8 +70,8 @@ def ver_agenda():
     if linhas is not None:
         if not linhas:
             print("Nenhuma reserva nesse dia.")
-        for l in linhas:
-            print(l)
+        for inicio, fim, responsavel, finalidade, status in linhas:
+            print(f"{inicio:%H:%M} - {fim:%H:%M} | {responsavel} | {finalidade} | {status}")
 
 
 def criar_reserva():
@@ -123,8 +123,8 @@ def relatorio():
         (mes,),
     )
     if linhas is not None:
-        for l in linhas:
-            print(l)
+        for codigo, nome, dias in linhas:
+            print(f"{codigo} - {nome}: {dias} dias usados")
 
 
 OPCOES = {"1": ver_agenda, "2": criar_reserva, "3": cancelar_reserva, "4": relatorio}
