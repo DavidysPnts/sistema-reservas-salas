@@ -18,7 +18,7 @@ CROSS JOIN GENERATE_SERIES(0, 1050) AS d(n)
 CROSS JOIN generate_series(6, 18, 2) AS h(hora) 
 WHERE s.ativa
 AND EXTRACT(DOW FROM DATE '2024-01-01' + d.n) NOT IN (0, 6)
-AND random() < 0.10 + 0.04 * (s.id_sala % 6);
+AND random() < 0.25 + 0.04 * (s.id_sala % 6);
 
 INSERT INTO reserva (id_usuario, id_sala, horario, qtd_pessoas, finalidade)
 SELECT
