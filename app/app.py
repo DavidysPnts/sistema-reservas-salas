@@ -7,7 +7,7 @@ conn = psycopg.connect(
     host=os.getenv("DB_HOST", "localhost"),
     dbname=os.getenv("DB_NAME", "reservas"),
     user="app_reservas",
-    password=os.getenv("DB_SENHA"),
+    password=os.getenv("DB_PASSWORD"),
     autocommit=True,  # cada comando é uma transação própria
 )
 
