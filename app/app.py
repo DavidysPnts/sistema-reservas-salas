@@ -78,8 +78,8 @@ def ver_agenda():
 
 
 def criar_reserva():
-    usuario = input("ID do usuário: ")
-    sala = input("ID da sala: ")
+    usuario = input("Matrícula do usuário: ")
+    sala = input("Código da sala: ")
     dia = pedir_data("Data (hoje, amanhã, 10/12): ")
     hora_ini = pedir_hora("Hora de início (ex.: 14 ou 14:30): ")
     hora_fim = pedir_hora("Hora de fim (ex.: 16 ou 16:00): ")
@@ -93,20 +93,20 @@ def criar_reserva():
 
     linhas = executar(
         """SELECT criar_reserva(
-               %s::int, %s::int,
+               %s::varchar, %s::varchar,
                tstzrange(%s::timestamp AT TIME ZONE 'America/Recife',
                          %s::timestamp AT TIME ZONE 'America/Recife', '[)'),
                %s::int, %s::varchar)""",
         (usuario, sala, inicio, fim, pessoas, finalidade),
     )
     if linhas is not None:
-        print("Reserva criada! ID:", linhas[0][0])
+        print("\nReserva criada! ID:", linhas[0][0])
 
 
 def cancelar_reserva():
     reserva = input("ID da reserva: ")
-    usuario = input("Seu ID de usuário: ")
-    if executar("SELECT cancelar_reserva(%s::int, %s::int)", (reserva, usuario)) is not None:
+    matricula = input("Sua matrícula: ")
+    if executar("SELECT cancelar_reserva(%s::int, %s::varchar)", (reserva, matricula)) is not None:
         print("Reserva cancelada.")
 
 

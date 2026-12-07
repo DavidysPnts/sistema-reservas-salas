@@ -70,8 +70,8 @@ UPDATE usuario SET ativo = FALSE WHERE matricula = '2026017';  -- Wellington
 UPDATE sala    SET ativa = FALSE WHERE codigo    = 'B301';
 
 -- ALGUMAS RESERVAS FUTURAS (usam a function criar_reserva)
-SELECT criar_reserva(1, 1,  tstzrange('2026-12-10 08:00-03', '2026-12-10 10:00-03', '[)'), 30, 'Estudo para a prova de Cálculo');
-SELECT criar_reserva(2, 6,  tstzrange('2026-12-10 14:00-03', '2026-12-10 18:00-03', '[)'), 20, 'Aula de Banco de Dados');
-SELECT criar_reserva(3, 11, tstzrange('2026-12-11 09:00-03', '2026-12-11 11:00-03', '[)'), 80, 'Ensaio da apresentação do TCC');
-SELECT criar_reserva(6, 8,  tstzrange('2026-12-11 13:00-03', '2026-12-11 16:00-03', '[)'), 15, 'Prática de configuração de roteadores');
-SELECT criar_reserva(9, 7,  tstzrange('2026-12-12 10:00-03', '2026-12-12 12:00-03', '[)'), 12, 'Projeto em grupo de Estruturas de Dados');
+SELECT criar_reserva('2026001', 'A101',  tstzrange('2026-12-10 08:00-03', '2026-12-10 10:00-03', '[)'), 30, 'Estudo para a prova de Cálculo');
+SELECT criar_reserva('P001',    'LAB01', tstzrange('2026-12-10 14:00-03', '2026-12-10 18:00-03', '[)'), 20, 'Aula de Banco de Dados');
+SELECT criar_reserva('2026002', 'AUD01', tstzrange('2026-12-11 09:00-03', '2026-12-11 11:00-03', '[)'), 80, 'Ensaio da apresentação do TCC');
+SELECT criar_reserva('P002',    'LAB03', tstzrange('2026-12-11 13:00-03', '2026-12-11 16:00-03', '[)'), 15, 'Prática de configuração de roteadores');
+SELECT criar_reserva('2026007', 'LAB02', tstzrange('2026-12-12 10:00-03', '2026-12-12 12:00-03', '[)'), 12, 'Projeto em grupo de Estruturas de Dados');

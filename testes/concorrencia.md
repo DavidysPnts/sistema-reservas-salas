@@ -14,8 +14,8 @@ psql -h localhost -U app_reservas -d reservas
 ```sql
 BEGIN;
 SELECT criar_reserva(
-    1,
-    1,
+    '2026001',
+    'A101',
     '[2026-12-20 14:00-03, 2026-12-20 16:00-03)'::tstzrange,
     10,
     'Teste concorrencia A'
@@ -27,8 +27,8 @@ SELECT criar_reserva(
 ```sql
 BEGIN;
 SELECT criar_reserva(
-    2,
-    1,
+    'P001',
+    'A101',
     '[2026-12-20 14:30-03, 2026-12-20 15:30-03)'::tstzrange,
     10,
     'Teste concorrencia B'
