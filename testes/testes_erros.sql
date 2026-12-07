@@ -71,7 +71,7 @@ CREATE FUNCTION pg_temp.reservar(p_matricula TEXT, p_codigo_sala TEXT,
                                  p_dias INT, p_ini INT, p_fim INT,
                                  p_pessoas INT DEFAULT 5) RETURNS INT
 LANGUAGE sql AS $$
-    SELECT criar_reserva(pg_temp.uid(p_matricula), pg_temp.sid(p_codigo_sala),
+    SELECT criar_reserva(p_matricula, p_codigo_sala,
                          pg_temp.faixa(p_dias, p_ini, p_fim), p_pessoas,
                          'Teste automatizado');
 $$;
@@ -150,15 +150,15 @@ SELECT pg_temp.teste_erro('1.1 Usuário inativo não pode reservar',
     'Usuario inativo');
 
 SELECT pg_temp.teste_erro('1.2 Usuário inexistente',
-    $$SELECT criar_reserva(999999, pg_temp.sid('A101'), pg_temp.faixa(45, 14, 16), 5, 'Teste')$$,
-    'nao encontrado');
+    $$SELECT criar_reserva('999999', 'A101', pg_temp.faixa(45, 14, 16), 5, 'Teste')$$,
+    'nao encontrada');
 
 SELECT pg_temp.teste_erro('1.3 Sala inativa (B301 em reforma)',
     $$SELECT pg_temp.reservar('T-ALUNO2', 'B301', 45, 14, 16)$$,
     'inativa/interditada');
 
 SELECT pg_temp.teste_erro('1.4 Sala inexistente',
-    $$SELECT criar_reserva(pg_temp.uid('T-ALUNO2'), 999999, pg_temp.faixa(45, 14, 16), 5, 'Teste')$$,
+    $$SELECT criar_reserva('T-ALUNO2', '999999', pg_temp.faixa(45, 14, 16), 5, 'Teste')$$,
     'nao encontrada');
 
 
@@ -178,7 +178,7 @@ SELECT pg_temp.teste_erro('2.3 Quantidade de pessoas igual a zero (CHECK)',
     'ck_reserva_qtd_pessoas');
 
 SELECT pg_temp.teste_erro('2.4 Finalidade curta demais (CHECK)',
-    $$SELECT criar_reserva(pg_temp.uid('T-ALUNO2'), pg_temp.sid('A101'), pg_temp.faixa(45, 14, 16), 5, 'ab')$$,
+    $$SELECT criar_reserva('T-ALUNO2', 'A101', pg_temp.faixa(45, 14, 16), 5, 'ab')$$,
     'ck_reserva_finalidade');
 
 
@@ -278,7 +278,7 @@ SELECT pg_temp.teste_erro('5.3 Aluno: 3ª reserva ativa é recusada (limite 2)',
     'Limite de 2 reservas');
 
 SELECT pg_temp.teste_ok('5.4 Cancelar uma reserva libera espaço no limite do aluno',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO1', 'A103', 'ATIVA'), pg_temp.uid('T-ALUNO1'))$$);
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO1', 'A103', 'ATIVA'), 'T-ALUNO1')$$);
 
 SELECT pg_temp.teste_ok('5.5 Agora a 3ª tentativa do aluno funciona',
     $$SELECT pg_temp.reservar('T-ALUNO1', 'LAB01', 62, 8, 10)$$);
@@ -305,21 +305,21 @@ SELECT pg_temp.teste_ok('6.1 Criar a reserva que será cancelada',
     $$SELECT pg_temp.reservar('T-ALUNO5', 'LAB02', 65, 14, 16)$$);
 
 SELECT pg_temp.teste_erro('6.2 Reserva inexistente não pode ser cancelada',
-    $$SELECT cancelar_reserva(999999, pg_temp.uid('T-ALUNO5'))$$,
+    $$SELECT cancelar_reserva(999999, 'T-ALUNO5')$$,
     'não encontrada');
 
 SELECT pg_temp.teste_erro('6.3 Só o dono pode cancelar',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'ATIVA'), pg_temp.uid('T-ALUNO2'))$$,
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'ATIVA'), 'T-ALUNO2')$$,
     'só pode ser cancelada');
 
 SELECT pg_temp.teste_ok('6.4 O dono consegue cancelar',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'ATIVA'), pg_temp.uid('T-ALUNO5'))$$);
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'ATIVA'), 'T-ALUNO5')$$);
 
 SELECT pg_temp.teste_verdade('6.5 O status passou a ser CANCELADA',
     $$SELECT pg_temp.id_res('T-ALUNO5', 'LAB02', 'CANCELADA') IS NOT NULL$$);
 
 SELECT pg_temp.teste_erro('6.6 Cancelar de novo uma reserva já cancelada',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'CANCELADA'), pg_temp.uid('T-ALUNO5'))$$,
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB02', 'CANCELADA'), 'T-ALUNO5')$$,
     'não está ativa');
 
 SELECT pg_temp.teste_erro('6.7 Não dá para reativar uma reserva cancelada (UPDATE direto)',
@@ -341,7 +341,7 @@ SELECT pg_temp.teste_ok('6.9 (preparação) inserir reserva ATIVA no passado, se
 ALTER TABLE reserva ENABLE TRIGGER trg_validar_reserva;
 
 SELECT pg_temp.teste_erro('6.10 Não se cancela reserva que já começou',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB03', 'ATIVA'), pg_temp.uid('T-ALUNO5'))$$,
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-ALUNO5', 'LAB03', 'ATIVA'), 'T-ALUNO5')$$,
     'depois do horário de inicio');
 
 
@@ -382,15 +382,15 @@ SELECT pg_temp.teste_verdade('7.4 Apagar reserva gerou log DELETE',
 -- =====================================================================
 
 SELECT pg_temp.teste_ok('8.1 (preparação) reservas de janeiro/2030 na LAB04',
-    $$SELECT criar_reserva(pg_temp.uid('T-PROF4'), pg_temp.sid('LAB04'),
+    $$SELECT criar_reserva('T-PROF4', 'LAB04',
           tstzrange('2030-01-10 14:00-03', '2030-01-10 16:00-03', '[)'), 5, 'Teste de taxa'),
-        criar_reserva(pg_temp.uid('T-PROF4'), pg_temp.sid('LAB04'),
+        criar_reserva('T-PROF4', 'LAB04',
           tstzrange('2030-01-11 14:00-03', '2030-01-11 16:00-03', '[)'), 5, 'Teste de taxa'),
-        criar_reserva(pg_temp.uid('T-PROF4'), pg_temp.sid('LAB04'),
+        criar_reserva('T-PROF4', 'LAB04',
           tstzrange('2030-01-12 08:00-03', '2030-01-12 12:00-03', '[)'), 5, 'Teste de taxa'),
-        criar_reserva(pg_temp.uid('T-PROF5'), pg_temp.sid('LAB04'),
+        criar_reserva('T-PROF5', 'LAB04',
           tstzrange('2030-01-31 18:00-03', '2030-01-31 20:00-03', '[)'), 5, 'Teste de taxa'),
-        criar_reserva(pg_temp.uid('T-PROF5'), pg_temp.sid('LAB04'),
+        criar_reserva('T-PROF5', 'LAB04',
           tstzrange('2030-02-01 06:00-03', '2030-02-01 08:00-03', '[)'), 5, 'Teste de taxa')$$);
 
 SELECT pg_temp.teste_verdade('8.2 Taxa de janeiro/2030 = 2,30%',
@@ -407,7 +407,7 @@ SELECT pg_temp.teste_verdade('8.5 Qualquer dia do mês serve de entrada (15/01/2
 
 -- id_res devolve a reserva mais recente do T-PROF5 na LAB04: a de 01/02.
 SELECT pg_temp.teste_ok('8.6 (preparação) cancelar a reserva de 01/02/2030',
-    $$SELECT cancelar_reserva(pg_temp.id_res('T-PROF5', 'LAB04', 'ATIVA'), pg_temp.uid('T-PROF5'))$$);
+    $$SELECT cancelar_reserva(pg_temp.id_res('T-PROF5', 'LAB04', 'ATIVA'), 'T-PROF5')$$);
 
 SELECT pg_temp.teste_verdade('8.7 Reserva cancelada não entra na taxa (fevereiro volta a 0)',
     $$SELECT taxa_ocupacao(pg_temp.sid('LAB04'), DATE '2030-02-01') = 0$$);

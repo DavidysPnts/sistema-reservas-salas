@@ -94,7 +94,7 @@ FROM mv_ocupacao_mensal ORDER BY mes DESC, dias_usados DESC LIMIT 3;
 \echo '=== 2.2 criar_reserva funciona, mesmo sem acesso à tabela (esperado: devolve um id)'
 -- Funciona por causa do SECURITY DEFINER: a function roda com os
 -- privilégios do DONO, não da app_reservas.
-SELECT criar_reserva(:u_aluno, :s_a102,
+SELECT criar_reserva('2026001', 'A102',
     tstzrange((CURRENT_DATE + 80 + TIME '14:00') AT TIME ZONE 'America/Recife',
               (CURRENT_DATE + 80 + TIME '16:00') AT TIME ZONE 'America/Recife', '[)'),
     5, 'Teste de permissao') AS id_reserva_criada \gset
@@ -108,7 +108,7 @@ FROM v_agenda_dia WHERE id_reserva = :id_reserva_criada;
 
 \echo
 \echo '=== 2.4 cancelar_reserva funciona (esperado: 1 linha, sem erro)'
-SELECT cancelar_reserva(:id_reserva_criada, :u_aluno);
+SELECT cancelar_reserva(:id_reserva_criada, '2026001');
 
 SELECT status FROM v_agenda_dia WHERE id_reserva = :id_reserva_criada;
 
@@ -119,7 +119,7 @@ SELECT taxa_ocupacao(:s_a102, CURRENT_DATE) AS taxa_percentual;
 \echo
 \echo '=== 2.6 Os erros das regras chegam legíveis (esperado: ERROR com a mensagem do banco)'
 -- Usuário inativo: a mensagem vem do RAISE EXCEPTION da trigger.
-SELECT criar_reserva(:u_inativo, :s_a102,
+SELECT criar_reserva('2026017', 'A102',
     tstzrange((CURRENT_DATE + 80 + TIME '10:00') AT TIME ZONE 'America/Recife',
               (CURRENT_DATE + 80 + TIME '12:00') AT TIME ZONE 'America/Recife', '[)'),
     5, 'Teste de usuario inativo');

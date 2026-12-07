@@ -1,18 +1,36 @@
+DROP FUNCTION IF EXISTS criar_reserva(INT, INT, TSTZRANGE, INT, VARCHAR);
+
 CREATE OR REPLACE FUNCTION criar_reserva(
-    p_usuario INT,
-    p_sala INT,
-    p_horario TSTZRANGE,
+    p_matricula   VARCHAR,
+    p_codigo_sala VARCHAR,
+    p_horario     TSTZRANGE,
     p_num_pessoas INT,
-    p_finalidade VARCHAR(150)
+    p_finalidade  VARCHAR(150)
 )
 RETURNS INT
 LANGUAGE plpgsql
 AS $$
 DECLARE
+    v_id_usuario INT;
+    v_id_sala    INT;
     v_id_reserva INT;
 BEGIN
+    SELECT id_usuario INTO v_id_usuario
+    FROM usuario WHERE matricula = p_matricula;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Matrícula % não encontrada', p_matricula;
+    END IF;
+
+    SELECT id_sala INTO v_id_sala
+    FROM sala WHERE codigo = p_codigo_sala;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Sala % não encontrada', p_codigo_sala;
+    END IF;
+
     INSERT INTO reserva(id_usuario, id_sala, horario, qtd_pessoas, finalidade)
-    VALUES(p_usuario, p_sala, p_horario, p_num_pessoas, p_finalidade)
+    VALUES (v_id_usuario, v_id_sala, p_horario, p_num_pessoas, p_finalidade)
     RETURNING id_reserva INTO v_id_reserva;
 
     RETURN v_id_reserva;
@@ -23,18 +41,28 @@ EXCEPTION
 END;
 $$;
 
+DROP FUNCTION IF EXISTS cancelar_reserva(INT, INT);
+
 CREATE OR REPLACE FUNCTION cancelar_reserva(
-	p_reserva INT,
-	p_usuario INT
+	p_reserva   INT,
+	p_matricula VARCHAR
 )
 RETURNS VOID
 LANGUAGE plpgsql
 AS $$
 DECLARE 
-	v_dono    INT;
-	v_status  STATUS_RESERVA;
-	v_horario TSTZRANGE;
+	v_id_usuario INT;
+	v_dono       INT;
+	v_status     STATUS_RESERVA;
+	v_horario    TSTZRANGE;
 BEGIN 
+	SELECT id_usuario INTO v_id_usuario
+	FROM usuario WHERE matricula = p_matricula;
+
+	IF NOT FOUND THEN
+		RAISE EXCEPTION 'Matrícula % não encontrada', p_matricula;
+	END IF;
+
 	SELECT id_usuario, status, horario
 	INTO v_dono, v_status, v_horario
 	FROM reserva
@@ -45,7 +73,7 @@ BEGIN
 	RAISE EXCEPTION 'Reserva % não encontrada', p_reserva;
 	END IF;
 	
-	IF v_dono IS DISTINCT FROM p_usuario THEN
+	IF v_dono IS DISTINCT FROM v_id_usuario THEN
 	RAISE EXCEPTION 'A reserva só pode ser cancelada pelo usuário que reservou';
 	END IF;
 	
